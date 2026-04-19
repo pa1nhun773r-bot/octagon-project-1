@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue Todo List</title>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .app {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .add-btn {
+      background: #4facfe;
+      color: white;
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .task span {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .delete-btn {
+      background: #ff4d4d;
+      color: white;
+      padding: 8px 12px;
+    }
+
+    .stats {
+      margin-top: 20px;
+      text-align: center;
+      color: #555;
+    }
+
+    .empty {
+      text-align: center;
+      color: gray;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+<div id="app" class="app">
+
+  <h1>📋 Список дел</h1>
+
+  <div class="input-group">
+    <input
+      v-model="newTask"
+      @keyup.enter="addTask"
+      placeholder="Введите задачу..."
+    >
+    <button class="add-btn" @click="addTask">Добавить</button>
+  </div>
+
+  <div v-if="tasks.length">
+
+    <div class="task" v-for="(task, index) in tasks" :key="index">
+      <span
+        :class="{ done: task.completed }"
+        @click="toggleTask(index)"
+      >
+        {{ task.text }}
+      </span>
+
+      <button class="delete-btn" @click="deleteTask(index)">
+        ✖
+      </button>
+    </div>
+
+  </div>
+
+  <div v-else class="empty">
+    Нет задач
+  </div>
+
+  <div class="stats">
+    Всего: {{ tasks.length }} |
+    Выполнено: {{ completedTasks }} |
+    Осталось: {{ remainingTasks }}
+  </div>
+
+</div>
+
+<script>
+Vue.createApp({
+  data() {
+    return {
+      newTask: '',
+      tasks: JSON.parse(localStorage.getItem('tasks')) || []
+    }
+  },
+
+  computed: {
+    completedTasks() {
+      return this.tasks.filter(task => task.completed).length
+    },
+
+    remainingTasks() {
+      return this.tasks.filter(task => !task.completed).length
+    }
+  },
+
+  methods: {
+    addTask() {
+      if (this.newTask.trim() === '') return
+
+      this.tasks.push({
+        text: this.newTask,
+        completed: false
+      })
+
+      this.newTask = ''
+      this.saveTasks()
+    },
+
+    deleteTask(index) {
+      this.tasks.splice(index, 1)
+      this.saveTasks()
+    },
+
+    toggleTask(index) {
+      this.tasks[index].completed =
+        !this.tasks[index].completed
+
+      this.saveTasks()
+    },
+
+    saveTasks() {
+      localStorage.setItem(
+        'tasks',
+        JSON.stringify(this.tasks)
+      )
+    }
+  }
+}).mount('#app')
+</script>
+
+</body>
+</html>
